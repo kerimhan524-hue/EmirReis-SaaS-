@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emir Reis Ayakkabı — Yönetim Paneli</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #111827;
+      --primary-hover: #374151;
+      --accent: #2563eb;
+      --ai: #7c3aed;
+      --ai-bg: #f5f3ff;
+      --retail: #059669;
+      --retail-bg: #ecfdf5;
+      --wholesale: #d97706;
+      --wholesale-bg: #fffbeb;
+      --danger: #dc2626;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    aside {
+      background: var(--primary);
+      color: #fff;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.2px; }
+    .brand p { font-size: 0.78rem; color: #9ca3af; margin-top: 2px; }
+
+    nav { display: flex; flex-direction: column; gap: 6px; }
+    nav button {
+      background: transparent;
+      border: none;
+      color: #d1d5db;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    nav button:hover, nav button.active {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+    }
+    nav button.ai-nav {
+      color: #c4b5fd;
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      margin-bottom: 4px;
+    }
+    nav button.ai-nav.active {
+      background: var(--ai);
+      color: #fff;
+      border-color: var(--ai);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      font-size: 0.78rem;
+      color: #9ca3af;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 14px;
+    }
+
+    /* Main */
+    main { padding: 28px 32px; max-width: 1200px; width: 100%; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h2 { font-size: 1.5rem; font-weight: 700; }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-ai { background: var(--ai); }
+    .btn-ai:hover { background: #6d28d9; }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: #f9fafb; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .btn-danger { background: var(--danger); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .kpi-label { font-size: 0.82rem; color: var(--muted); font-weight: 500; }
+    .kpi-value { font-size: 1.55rem; font-weight: 700; margin-top: 6px; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    /* Tabs & Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* AI Automation Box */
+    .ai-box {
+      background: var(--ai-bg);
+      border: 1px solid #ddd6fe;
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .ai-input-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .ai-input-row input {
+      flex: 1;
+      min-width: 240px;
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      border: 1px solid #c4b5fd;
+    }
+    .ai-examples {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .chip {
+      background: #fff;
+      border: 1px solid #ddd6fe;
+      color: var(--ai);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .chip:hover { background: #ede9fe; }
+    .ai-log {
+      max-height: 320px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .log-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f9fafb;
+      border-left: 3px solid var(--ai);
+      font-size: 0.86rem;
+    }
+    .log-item.error { border-left-color: var(--danger); background: #fef2f2; }
+    .log-time { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+
+    /* Table */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    input, select, textarea {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      background: #f9fafb;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-retail { background: var(--retail-bg); color: var(--retail); }
+    .badge-wholesale { background: var(--wholesale-bg); color: var(--wholesale); }
+    .badge-paid { background: #e0f2fe; color: #0369a1; }
+    .badge-pending { background: #fee2e2; color: #b91c1c; }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input, .field select, .field textarea { width: 100%; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 520px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+    }
+    .modal h3 { margin-bottom: 14px; font-size: 1.15rem; }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .app { grid-template-columns: 1fr; }
+      aside { padding: 16px; }
+      nav { flex-direction: row; overflow-x: auto; }
+      main { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <h1 id="brandTitle">Emir Reis Ayakkabı</h1>
+        <p>Perakende &amp; Toptan SaaS</p>
+      </div>
+      <nav>
+        <button class="active" data-view="dashboard">Özet Panel</button>
+        <button class="ai-nav" data-view="ai">Yapay Zeka Otomasyon</button>
+        <button data-view="retail">Perakende Satış</button>
+        <button data-view="wholesale">Toptan Sipariş</button>
+        <button data-view="customers">Müşteri Takip</button>
+        <button data-view="products">Ürün &amp; Stok</button>
+        <button data-view="settings">Ayarlar</button>
+      </nav>
+      <div class="sidebar-footer">
+        Veriler tarayıcınızda (localStorage) güvenle saklanır.
+      </div>
+    </aside>
+
+    <main>
+      <header>
+        <h2 id="pageTitle">Özet Panel</h2>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline" onclick="exportData()">JSON Yedek Al</button>
+          <button class="btn" onclick="openSaleModal('retail')">+ Yeni Satış</button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="view active">
+        <div class="kpi-grid">
+          <div class="card">
+            <div class="kpi-label">Perakende Ciro</div>
+            <div class="kpi-value" id="kpiRetail">₺0</div>
+            <div class="kpi-sub" id="kpiRetailCount">0 satış</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Toptan Ciro</div>
+            <div class="kpi-value" id="kpiWholesale">₺0</div>
+            <div class="kpi-sub" id="kpiWholesaleCount">0 sipariş</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Toplam Müşteri</div>
+            <div class="kpi-value" id="kpiCustomers">0</div>
+            <div class="kpi-sub">Perakende &amp; Toptan</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Toplam Stok (Çift)</div>
+            <div class="kpi-value" id="kpiStock">0</div>
+            <div class="kpi-sub" id="kpiLowStock">0 kritik ürün</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:12px; font-size:1rem;">Son İşlemler</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tarih</th>
+                  <th>Tür</th>
+                  <th>Müşteri</th>
+                  <th>Ürün</th>
+                  <th>Adet</th>
+                  <th>Tutar</th>
+                  <th>Durum</th>
+                </tr>
+              </thead>
+              <tbody id="recentSalesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI AUTOMATION -->
+      <section id="view-ai" class="view">
+        <div class="ai-box">
+          <h3 style="color:var(--ai); font-size:1.1rem;">Türkçe Yapay Zeka Veri Giriş Otomasyonu</h3>
+          <p style="font-size:0.86rem; color:#4c1d95; margin-top:4px;">
+            Komutları doğal Türkçe olarak yazın; sistem veriyi ayrıştırıp müşteri, ürün, stok, perakende satış veya toptan sipariş tablolarına otomatik eklesin.
+          </p>
+          <div class="ai-input-row">
+            <input
+              type="text"
+              id="aiCommand"
+              placeholder="Örn: Ahmet Yılmaz'a 2 adet Deri Loafer perakende 1500 TL ödendi"
+              onkeydown="if(event.key==='Enter') runAI()"
+            />
+            <button class="btn btn-ai" onclick="runAI()">Otomatik Ekle</button>
+          </div>
+          <div class="ai-examples">
+            <span class="chip" onclick="setExample('Ürün ekle: ER-101 Deri Loafer stok 25 perakende 1500 toptan 950')">Ürün Ekle</span>
+            <span class="chip" onclick="setExample('Müşteri ekle: Ahmet Yılmaz perakende 05320000000 İstanbul')">Müşteri Ekle</span>
+            <span class="chip" onclick="setExample('Ahmet Yılmaz 2 adet Deri Loafer perakende 1500 TL ödendi')">Perakende Satış</span>
+            <span class="chip" onclick="setExample('Yılmaz Kundura 15 çift Deri Loafer toptan 950 TL bekliyor')">Toptan Sipariş</span>
+            <span class="chip" onclick="setExample('Stok ekle: Deri Loafer 10')">Stok Ekle</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:1rem; margin-bottom:6px;">Otomasyon Kayıtları</h3>
+          <p style="font-size:0.8rem; color:var(--muted);">Yapay zeka otomasyonunun işlediği kayıtlar:</p>
+          <div class="ai-log" id="aiLog"></div>
+        </div>
+      </section>
+
+      <!-- RETAIL -->
+      <section id="view-retail" class="view">
+        <div class="card">
+          <div class="toolbar">
+            <input type="text" id="retailSearch" placeholder="Müşteri veya ürün ara..." oninput="renderSales('retail')" />
+            <button class="btn" onclick="openSaleModal('retail')">+ Perakende Satış Ekle</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tarih</th>
+                  <th>Müşteri</th>
+                  <th>Ürün</th>
+                  <th>Adet</th>
+                  <th>Birim Fiyat</th>
+                  <th>Toplam</th>
+                  <th>Durum</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="retailTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- WHOLESALE -->
+      <section id="view-wholesale" class="view">
+        <div class="card">
+          <div class="toolbar">
+            <input type="text" id="wholesaleSearch" placeholder="Firma veya ürün ara..." oninput="renderSales('wholesale')" />
+            <button class="btn" onclick="openSaleModal('wholesale')">+ Toptan Sipariş Ekle</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tarih</th>
+                  <th>Firma / Müşteri</th>
+                  <th>Ürün</th>
+                  <th>Adet (Çift)</th>
+                  <th>Birim Fiyat</th>
+                  <th>Toplam</th>
+                  <th>Durum</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="wholesaleTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CUSTOMERS -->
+      <section id="view-customers" class="view">
+        <div class="card">
+          <div class="toolbar">
+            <input type="text" id="customerSearch" placeholder="İsim veya telefon ara..." oninput="renderCustomers()" />
+            <select id="customerFilter" onchange="renderCustomers()">
+              <option value="all">Tüm Müşteriler</option>
+              <option value="retail">Perakende</option>
+              <option value="wholesale">Toptan</option>
+            </select>
+            <button class="btn" onclick="openCustomerModal()">+ Yeni Müşteri</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ad / Firma</th>
+                  <th>Segment</th>
+                  <th>Telefon</th>
+                  <th>Şehir</th>
+                  <th>Not</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="customersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUCTS -->
+      <section id="view-products" class="view">
+        <div class="card">
+          <div class="toolbar">
+            <button class="btn" onclick="openProductModal()">+ Yeni Ayakkabı Modeli</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kod</th>
+                  <th>Model Adı</th>
+                  <th>Stok (Çift)</th>
+                  <th>Perakende Fiyat</th>
+                  <th>Toptan Fiyat</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="view-settings" class="view">
+        <div class="card" style="max-width:520px;">
+          <h3 style="margin-bottom:14px;">İşletme Özelleştirme</h3>
+          <div class="field" style="margin-bottom:12px;">
+            <label>İşletme Adı</label>
+            <input type="text" id="settingBrandName" />
+          </div>
+          <div class="field" style="margin-bottom:16px;">
+            <label>Para Birimi</label>
+            <select id="settingCurrency">
+              <option value="₺">Türk Lirası (₺)</option>
+              <option value="$">Dolar ($)</option>
+              <option value="€">Euro (€)</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn" onclick="saveSettings()">Ayarları Kaydet</button>
+            <button class="btn btn-danger" onclick="clearAllData()">Tüm Verileri Sıfırla</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Sale Modal -->
+  <div class="modal-backdrop" id="saleModal">
+    <div class="modal">
+      <h3 id="saleModalTitle">Yeni Satış</h3>
+      <input type="hidden" id="saleType" />
+      <div class="form-grid">
+        <div class="field">
+          <label>Müşteri</label>
+          <select id="saleCustomer"></select>
+        </div>
+        <div class="field">
+          <label>Ürün</label>
+          <select id="saleProduct" onchange="autoFillPrice()"></select>
+        </div>
+        <div class="field">
+          <label>Adet (Çift)</label>
+          <input type="number" id="saleQty" min="1" value="1" />
+        </div>
+        <div class="field">
+          <label>Birim Fiyat</label>
+          <input type="number" id="salePrice" min="0" step="1" />
+        </div>
+        <div class="field">
+          <label>Ödeme Durumu</label>
+          <select id="saleStatus">
+            <option value="paid">Ödendi</option>
+            <option value="pending">Bekliyor</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tarih</label>
+          <input type="date" id="saleDate" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal('saleModal')">İptal</button>
+        <button class="btn" onclick="saveSale()">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Modal -->
+  <div class="modal-backdrop" id="customerModal">
+    <div class="modal">
+      <h3>Yeni Müşteri</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label>Ad / Firma Adı</label>
+          <input type="text" id="custName" />
+        </div>
+        <div class="field">
+          <label>Segment</label>
+          <select id="custType">
+            <option value="retail">Perakende</option>
+            <option value="wholesale">Toptan</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Telefon</label>
+          <input type="text" id="custPhone" placeholder="05xx..." />
+        </div>
+        <div class="field">
+          <label>Şehir</label>
+          <input type="text" id="custCity" placeholder="İstanbul" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Not</label>
+        <textarea id="custNote" rows="2" placeholder="Örn: Numara tercihi, vade bilgisi..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal('customerModal')">İptal</button>
+        <button class="btn" onclick="saveCustomer()">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Modal -->
+  <div class="modal-backdrop" id="productModal">
+    <div class="modal">
+      <h3>Yeni Ürün Modeli</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label>Stok Kodu</label>
+          <input type="text" id="prodCode" placeholder="ER-101" />
+        </div>
+        <div class="field">
+          <label>Model Adı</label>
+          <input type="text" id="prodName" placeholder="Deri Loafer" />
+        </div>
+        <div class="field">
+          <label>Stok (Çift)</label>
+          <input type="number" id="prodStock" min="0" value="0" />
+        </div>
+        <div class="field">
+          <label>Perakende Fiyat</label>
+          <input type="number" id="prodRetail" min="0" value="0" />
+        </div>
+        <div class="field">
+          <label>Toptan Fiyat</label>
+          <input type="number" id="prodWholesale" min="0" value="0" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal('productModal')">İptal</button>
+        <button class="btn" onclick="saveProduct()">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "emir_reis_saas_clean_v1";
+
+    const emptyState = {
+      settings: { brandName: "Emir Reis Ayakkabı", currency: "₺" },
+      customers: [],
+      products: [],
+      sales: [],
+      aiLogs: []
+    };
+
+    let state = loadState();
+
+    function trLower(str) {
+      return String(str || "")
+        .replace(/İ/g, "i")
+        .replace(/I/g, "ı")
+        .toLocaleLowerCase("tr-TR");
+    }
+
+    function trFold(str) {
+      return trLower(str)
+        .replace(/ğ/g, "g")
+        .replace(/ü/g, "u")
+        .replace(/ş/g, "s")
+        .replace(/ı/g, "i")
+        .replace(/ö/g, "o")
+        .replace(/ç/g, "c");
+    }
+
+    function cleanCustomerName(rawName) {
+      return String(rawName || "")
+        .replace(/('a|'e|'ı|'i|'u|'ü|'o|'ö|’a|’e|’ı|’i|’u|’ü|’o|’ö|ya|ye|a|e)\s*$/i, "")
+        .replace(/\b(müşteri|musteri|firma|satış|satis|sipariş|siparis|ekle|yap|alındı|alindi)\b/gi, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(emptyState));
+        if (!Array.isArray(parsed.aiLogs)) parsed.aiLogs = [];
+        if (!parsed.settings) parsed.settings = { brandName: "Emir Reis Ayakkabı", currency: "₺" };
+        if (!Array.isArray(parsed.customers)) parsed.customers = [];
+        if (!Array.isArray(parsed.products)) parsed.products = [];
+        if (!Array.isArray(parsed.sales)) parsed.sales = [];
+        return parsed;
+      } catch {
+        return JSON.parse(JSON.stringify(emptyState));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function addLog(msg, isError = false) {
+      state.aiLogs.unshift({
+        time: new Date().toLocaleTimeString("tr-TR"),
+        msg,
+        isError
+      });
+      if (state.aiLogs.length > 40) state.aiLogs.pop();
+    }
+
+    function setExample(text) {
+      const input = document.getElementById("aiCommand");
+      input.value = text;
+      input.focus();
+    }
+
+    // Türkçe Yapay Zeka Komut Ayrıştırıcısı
+    function runAI() {
+      const inputEl = document.getElementById("aiCommand");
+      const raw = inputEl.value.trim();
+      if (!raw) return;
+
+      const lower = trLower(raw);
+      const folded = trFold(raw);
+
+      try {
+        // 1. Ürün ekleme
+        if (/^(urun|ürün|model)\s*ekle\b/.test(folded)) {
+          const clean = raw.replace(/^(ürün|urun|model)\s*ekle\s*:?\s*/i, "");
+          const codeMatch = clean.match(/\b([A-Za-zÇĞİÖŞÜçğıöşü]{2,5}-\d+)\b/);
+          const stockMatch = clean.match(/\bstok\s*(\d+)/i);
+          const retailMatch = clean.match(/\bperakende\s*(\d+)/i);
+          const wholesaleMatch = clean.match(/\btoptan\s*(\d+)/i);
+
+          let name = clean
+            .replace(codeMatch ? codeMatch[0] : "", "")
+            .replace(/\bstok\s*\d+/i, "")
+            .replace(/\bperakende\s*\d+/i, "")
+            .replace(/\btoptan\s*\d+/i, "")
+            .replace(/\s+/g, " ")
+            .trim();
+
+          if (!name) name = "Yeni Ayakkabı Modeli";
+
+          const newProd = {
+            id: Date.now(),
+            code: codeMatch ? codeMatch[1].toLocaleUpperCase("tr-TR") : "ER-" + Math.floor(100 + Math.random() * 900),
+            name,
+            stock: stockMatch ? Number(stockMatch[1]) : 0,
+            retailPrice: retailMatch ? Number(retailMatch[1]) : 0,
+            wholesalePrice: wholesaleMatch ? Number(wholesaleMatch[1]) : 0
+          };
+
+          state.products.push(newProd);
+          addLog(`Ürün eklendi: "${newProd.name}" (${newProd.code}) | Stok: ${newProd.stock} | Perakende: ${money(newProd.retailPrice)} | Toptan: ${money(newProd.wholesalePrice)}`);
+          inputEl.value = "";
+          saveState();
+          return;
+        }
+
+        // 2. Müşteri ekleme
+        if (/^(musteri|müşteri|firma)\s*ekle\b/.test(folded)) {
+          const clean = raw.replace(/^(müşteri|musteri|firma)\s*ekle\s*:?\s*/i, "");
+          const type = /\btoptan\b/.test(folded) ? "wholesale" : "retail";
+          const phoneMatch = clean.match(/\b(0?5\d{9})\b/);
+          const phone = phoneMatch ? phoneMatch[1] : "";
+
+          let rest = clean
+            .replace(/\b(toptan|perakende)\b/gi, "")
+            .replace(phone, "")
+            .replace(/\s+/g, " ")
+            .trim();
+
+          const parts = rest.split(" ").filter(Boolean);
+          const city = parts.length > 1 ? parts.pop() : "";
+          const name = cleanCustomerName(parts.join(" ")) || "İsimsiz Müşteri";
+
+          state.customers.push({
+            id: Date.now(),
+            name,
+            type,
+            phone,
+            city,
+            note: "AI otomasyonu ile eklendi"
+          });
+
+          addLog(`Müşteri eklendi: "${name}" (${type === "wholesale" ? "Toptan" : "Perakende"})${city ? " - " + city : ""}`);
+          inputEl.value = "";
+          saveState();
+          return;
+        }
+
+        // 3. Stok ekleme / güncelleme
+        if (/^stok\s*(ekle|artir|artır|guncelle|güncelle)\b/.test(folded)) {
+          const clean = raw.replace(/^stok\s*(ekle|artır|artir|güncelle|guncelle)\s*:?\s*/i, "");
+          const qtyMatch = clean.match(/(\d+)/);
+          if (!qtyMatch) throw new Error("Stok adedi bulunamadı.");
+
+          const qty = Number(qtyMatch[1]);
+          const prodQuery = trFold(clean.replace(qtyMatch[1], "")).trim();
+
+          const prod = state.products.find(
+            p => trFold(p.name).includes(prodQuery) || trFold(p.code) === prodQuery
+          );
+          if (!prod) throw new Error(`"${clean.replace(qtyMatch[1], "").trim()}" ile eşleşen ürün bulunamadı.`);
+
+          prod.stock += qty;
+          addLog(`Stok güncellendi: "${prod.name}" +${qty} adet (Yeni stok: ${prod.stock})`);
+          inputEl.value = "";
+          saveState();
+          return;
+        }
+
+        // 4. Satış / sipariş işleme
+        const isWholesale = /\b(toptan|siparis|sipariş)\b/.test(folded);
+        const type = isWholesale ? "wholesale" : "retail";
+
+        const isPending = /\b(bekliyor|borc|borç|veresiye|odenecek|ödenecek|vadeli)\b/.test(folded);
+        const status = isPending ? "pending" : "paid";
+
+        const qtyMatch = raw.match(/(\d+)\s*(adet|çift|cift|tane)\b/i);
+        const qty = qtyMatch ? Math.max(1, Number(qtyMatch[1])) : 1;
+
+        const priceMatch = raw.match(/(\d+)\s*(tl|₺|\$|€|lira)\b/i);
+        const unitPriceInput = priceMatch ? Number(priceMatch[1]) : null;
+
+        let matchedProd = state.products.find(
+          p => lower.includes(trLower(p.name)) || folded.includes(trFold(p.name)) || folded.includes(trFold(p.code))
+        );
+
+        if (!matchedProd && state.products.length > 0) {
+          throw new Error("Komuttaki ürün adı kayıtlı modellerde bulunamadı. Önce 'Ürün ekle: ...' ile ürün ekleyin.");
+        }
+
+        if (!matchedProd) {
+          matchedProd = {
+            id: Date.now(),
+            code: "ER-OTO",
+            name: "Genel Ayakkabı",
+            stock: 100,
+            retailPrice: unitPriceInput || 0,
+            wholesalePrice: unitPriceInput || 0
+          };
+          state.products.push(matchedProd);
+        }
+
+        let matchedCust = state.customers.find(
+          c => lower.includes(trLower(c.name)) || folded.includes(trFold(c.name))
+        );
+
+        if (!matchedCust) {
+          const beforeQty = qtyMatch ? raw.slice(0, qtyMatch.index) : raw.split(" ").slice(0, 2).join(" ");
+          const custName = cleanCustomerName(beforeQty) || "Genel Müşteri";
+          matchedCust = {
+            id: Date.now() + 1,
+            name: custName,
+            type,
+            phone: "",
+            city: "",
+            note: "AI tarafından otomatik oluşturuldu"
+          };
+          state.customers.push(matchedCust);
+        }
+
+        const unitPrice =
+          unitPriceInput !== null
+            ? unitPriceInput
+            : type === "wholesale"
+              ? matchedProd.wholesalePrice
+              : matchedProd.retailPrice;
+
+        const today = new Date().toISOString().slice(0, 10);
+
+        state.sales.push({
+          id: Date.now() + 2,
+          date: today,
+          type,
+          customerId: matchedCust.id,
+          productId: matchedProd.id,
+          qty,
+          unitPrice,
+          status
+        });
+
+        matchedProd.stock = Math.max(0, matchedProd.stock - qty);
+
+        addLog(
+          `${type === "wholesale" ? "Toptan sipariş" : "Perakende satış"} eklendi: ${matchedCust.name} → ${qty} adet "${matchedProd.name}" (${money(qty * unitPrice)} - ${status === "paid" ? "Ödendi" : "Bekliyor"})`
+        );
+
+        inputEl.value = "";
+        saveState();
+      } catch (err) {
+        addLog("Hata: " + err.message, true);
+        saveState();
+      }
+    }
+
+    function money(n) {
+      return state.settings.currency + Number(n || 0).toLocaleString("tr-TR");
+    }
+
+    function getCustomerName(id) {
+      const c = state.customers.find(x => x.id === Number(id));
+      return c ? c.name : "Bilinmeyen";
+    }
+
+    function getProductName(id) {
+      const p = state.products.find(x => x.id === Number(id));
+      return p ? p.name : "Bilinmeyen";
+    }
+
+    // Navigation
+    const pageTitles = {
+      dashboard: "Özet Panel",
+      ai: "Yapay Zeka Otomasyon",
+      retail: "Perakende Satış",
+      wholesale: "Toptan Sipariş",
+      customers: "Müşteri Takip",
+      products: "Ürün & Stok",
+      settings: "Ayarlar"
+    };
+
+    document.querySelectorAll("nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const view = btn.dataset.view;
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        document.getElementById("view-" + view).classList.add("active");
+        document.getElementById("pageTitle").textContent = pageTitles[view];
+      });
+    });
+
+    // Renderers
+    function renderAI() {
+      const logEl = document.getElementById("aiLog");
+      if (!logEl) return;
+      if (!state.aiLogs.length) {
+        logEl.innerHTML = `<div style="color:var(--muted); font-size:0.85rem;">Henüz otomasyon kaydı yok. Yukarıdan bir komut yazarak başlayın.</div>`;
+        return;
+      }
+      logEl.innerHTML = state.aiLogs.map(l => `
+        <div class="log-item ${l.isError ? 'error' : ''}">
+          <div>${l.msg}</div>
+          <div class="log-time">${l.time}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderDashboard() {
+      const retailSales = state.sales.filter(s => s.type === "retail");
+      const wholesaleSales = state.sales.filter(s => s.type === "wholesale");
+      const retailTotal = retailSales.reduce((a, b) => a + b.qty * b.unitPrice, 0);
+      const wholesaleTotal = wholesaleSales.reduce((a, b) => a + b.qty * b.unitPrice, 0);
+      const totalStock = state.products.reduce((a, b) => a + Number(b.stock), 0);
+      const lowStock = state.products.filter(p => Number(p.stock) <= 10).length;
+
+      document.getElementById("kpiRetail").textContent = money(retailTotal);
+      document.getElementById("kpiRetailCount").textContent = retailSales.length + " satış";
+      document.getElementById("kpiWholesale").textContent = money(wholesaleTotal);
+      document.getElementById("kpiWholesaleCount").textContent = wholesaleSales.length + " sipariş";
+      document.getElementById("kpiCustomers").textContent = state.customers.length;
+      document.getElementById("kpiStock").textContent = totalStock;
+      document.getElementById("kpiLowStock").textContent = lowStock + " kritik ürün (≤10)";
+
+      const recent = [...state.sales].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+      document.getElementById("recentSalesBody").innerHTML = recent.map(s => `
+        <tr>
+          <td>${s.date}</td>
+          <td><span class="badge ${s.type === 'retail' ? 'badge-retail' : 'badge-wholesale'}">${s.type === 'retail' ? 'Perakende' : 'Toptan'}</span></td>
+          <td>${getCustomerName(s.customerId)}</td>
+          <td>${getProductName(s.productId)}</td>
+          <td>${s.qty}</td>
+          <td><strong>${money(s.qty * s.unitPrice)}</strong></td>
+          <td><span class="badge ${s.status === 'paid' ? 'badge-paid' : 'badge-pending'}">${s.status === 'paid' ? 'Ödendi' : 'Bekliyor'}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderSales(type) {
+      const searchId = type === "retail" ? "retailSearch" : "wholesaleSearch";
+      const q = trFold(document.getElementById(searchId)?.value || "");
+      const rows = state.sales
+        .filter(s => s.type === type)
+        .filter(s => {
+          const text = trFold(getCustomerName(s.customerId) + " " + getProductName(s.productId));
+          return text.includes(q);
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const bodyId = type === "retail" ? "retailTableBody" : "wholesaleTableBody";
+      document.getElementById(bodyId).innerHTML = rows.map(s => `
+        <tr>
+          <td>${s.date}</td>
+          <td>${getCustomerName(s.customerId)}</td>
+          <td>${getProductName(s.productId)}</td>
+          <td>${s.qty}</td>
+          <td>${money(s.unitPrice)}</td>
+          <td><strong>${money(s.qty * s.unitPrice)}</strong></td>
+          <td><span class="badge ${s.status === 'paid' ? 'badge-paid' : 'badge-pending'}">${s.status === 'paid' ? 'Ödendi' : 'Bekliyor'}</span></td>
+          <td><button class="btn btn-outline btn-sm" onclick="toggleSaleStatus(${s.id})">Durum</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderCustomers() {
+      const q = trFold(document.getElementById("customerSearch")?.value || "");
+      const filter = document.getElementById("customerFilter")?.value || "all";
+      const rows = state.customers.filter(c => {
+        const matchType = filter === "all" || c.type === filter;
+        const matchText = trFold(c.name + " " + c.phone + " " + c.city).includes(q);
+        return matchType && matchText;
+      });
+      document.getElementById("customersTableBody").innerHTML = rows.map(c => `
+        <tr>
+          <td><strong>${c.name}</strong></td>
+          <td><span class="badge ${c.type === 'retail' ? 'badge-retail' : 'badge-wholesale'}">${c.type === 'retail' ? 'Perakende' : 'Toptan'}</span></td>
+          <td>${c.phone}</td>
+          <td>${c.city}</td>
+          <td>${c.note || "-"}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteCustomer(${c.id})">Sil</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderProducts() {
+      document.getElementById("productsTableBody").innerHTML = state.products.map(p => `
+        <tr>
+          <td>${p.code}</td>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.stock} ${p.stock <= 10 ? '<span class="badge badge-pending">Kritik</span>' : ''}</td>
+          <td>${money(p.retailPrice)}</td>
+          <td>${money(p.wholesalePrice)}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Sil</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderSettings() {
+      document.getElementById("brandTitle").textContent = state.settings.brandName;
+      document.title = state.settings.brandName + " — Yönetim Paneli";
+      document.getElementById("settingBrandName").value = state.settings.brandName;
+      document.getElementById("settingCurrency").value = state.settings.currency;
+    }
+
+    function renderAll() {
+      renderSettings();
+      renderAI();
+      renderDashboard();
+      renderSales("retail");
+      renderSales("wholesale");
+      renderCustomers();
+      renderProducts();
+    }
+
+    // Modals & Actions
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function openSaleModal(type) {
+      document.getElementById("saleType").value = type;
+      document.getElementById("saleModalTitle").textContent = type === "retail" ? "Yeni Perakende Satış" : "Yeni Toptan Sipariş";
+      const custs = state.customers.filter(c => c.type === type);
+      const list = custs.length ? custs : state.customers;
+      document.getElementById("saleCustomer").innerHTML = list.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+      document.getElementById("saleProduct").innerHTML = state.products.map(p => `<option value="${p.id}">${p.name} (Stok: ${p.stock})</option>`).join("");
+      document.getElementById("saleDate").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("saleQty").value = type === "wholesale" ? 10 : 1;
+      autoFillPrice();
+      openModal("saleModal");
+    }
+
+    function autoFillPrice() {
+      const type = document.getElementById("saleType").value;
+      const prodId = Number(document.getElementById("saleProduct").value);
+      const p = state.products.find(x => x.id === prodId);
+      if (p) {
+        document.getElementById("salePrice").value = type === "retail" ? p.retailPrice : p.wholesalePrice;
+      } else {
+        document.getElementById("salePrice").value = 0;
+      }
+    }
+
+    function saveSale() {
+      const type = document.getElementById("saleType").value;
+      const customerId = Number(document.getElementById("saleCustomer").value);
+      const productId = Number(document.getElementById("saleProduct").value);
+      if (!customerId || !productId) return;
+      const qty = Math.max(1, Number(document.getElementById("saleQty").value));
+      const unitPrice = Math.max(0, Number(document.getElementById("salePrice").value));
+      const status = document.getElementById("saleStatus").value;
+      const date = document.getElementById("saleDate").value;
+
+      state.sales.push({ id: Date.now(), date, type, customerId, productId, qty, unitPrice, status });
+      const prod = state.products.find(p => p.id === productId);
+      if (prod) prod.stock = Math.max(0, prod.stock - qty);
+
+      closeModal("saleModal");
+      saveState();
+    }
+
+    function toggleSaleStatus(id) {
+      const s = state.sales.find(x => x.id === id);
+      if (s) s.status = s.status === "paid" ? "pending" : "paid";
+      saveState();
+    }
+
+    function openCustomerModal() {
+      document.getElementById("custName").value = "";
+      document.getElementById("custPhone").value = "";
+      document.getElementById("custCity").value = "";
+      document.getElementById("custNote").value = "";
+      openModal("customerModal");
+    }
+
+    function saveCustomer() {
+      const name = document.getElementById("custName").value.trim();
+      if (!name) return;
+      state.customers.push({
+        id: Date.now(),
+        name,
+        type: document.getElementById("custType").value,
+        phone: document.getElementById("custPhone").value.trim(),
+        city: document.getElementById("custCity").value.trim(),
+        note: document.getElementById("custNote").value.trim()
+      });
+      closeModal("customerModal");
+      saveState();
+    }
+
+    function deleteCustomer(id) {
+      state.customers = state.customers.filter(c => c.id !== id);
+      saveState();
+    }
+
+    function openProductModal() {
+      document.getElementById("prodCode").value = "";
+      document.getElementById("prodName").value = "";
+      document.getElementById("prodStock").value = 0;
+      document.getElementById("prodRetail").value = 0;
+      document.getElementById("prodWholesale").value = 0;
+      openModal("productModal");
+    }
+
+    function saveProduct() {
+      const name = document.getElementById("prodName").value.trim();
+      if (!name) return;
+      state.products.push({
+        id: Date.now(),
+        code: document.getElementById("prodCode").value.trim() || "ER-YENI",
+        name,
+        stock: Number(document.getElementById("prodStock").value) || 0,
+        retailPrice: Number(document.getElementById("prodRetail").value) || 0,
+        wholesalePrice: Number(document.getElementById("prodWholesale").value) || 0
+      });
+      closeModal("productModal");
+      saveState();
+    }
+
+    function deleteProduct(id) {
+      state.products = state.products.filter(p => p.id !== id);
+      saveState();
+    }
+
+    function saveSettings() {
+      state.settings.brandName = document.getElementById("settingBrandName").value.trim() || "Emir Reis Ayakkabı";
+      state.settings.currency = document.getElementById("settingCurrency").value;
+      saveState();
+    }
+
+    function clearAllData() {
+      if (confirm("Tüm müşteri, ürün ve satış verileri silinecektir. Emin misiniz?")) {
+        state = JSON.parse(JSON.stringify(emptyState));
+        saveState();
+      }
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "emir-reis-yedek.json";
+      a.click();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
